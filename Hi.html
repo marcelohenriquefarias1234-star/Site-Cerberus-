@@ -1,0 +1,1964 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CERBERUS NOTIFY</title>
+<link rel="icon" href="https://i.postimg.cc/G3z9LMH4/image-1.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0A0606;
+  --navy2:#140A0A;
+  --navy3:#1F0D0D;
+  --navy4:#2A1212;
+  --navy5:#351515;
+  --blue:#FF2222;
+  --blue2:#FF4444;
+  --blue3:#FF6666;
+  --blue4:#FF8888;
+  --glow:rgba(255,34,34,0.18);
+  --glow2:rgba(255,34,34,0.08);
+  --text:#FFD0D0;
+  --text2:#CC8888;
+  --text3:#884444;
+  --green:#FF4444;
+  --green-bg:rgba(255,68,68,0.08);
+  --green-border:rgba(255,68,68,0.25);
+  --red:#FF2222;
+  --red-bg:rgba(255,34,34,0.08);
+  --red-border:rgba(255,34,34,0.25);
+  --amber:#FF6633;
+  --amber-bg:rgba(255,102,51,0.08);
+  --amber-border:rgba(255,102,51,0.25);
+  --border:rgba(255,34,34,0.14);
+  --border2:rgba(255,34,34,0.28);
+  --border3:rgba(255,34,34,0.45);
+  --r:14px;
+  --shadow-sm:0 2px 10px rgba(0,0,0,.25);
+  --shadow-md:0 10px 30px rgba(0,0,0,.35);
+  --ease:cubic-bezier(.4,0,.2,1);
+}
+html{scroll-behavior:smooth}
+body{font-family:"Space Grotesk",sans-serif;background:var(--navy);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255,34,34,.12) 0%, transparent 70%),
+              radial-gradient(ellipse 40% 30% at 80% 80%, rgba(255,34,34,.06) 0%, transparent 60%);
+  pointer-events:none;
+  z-index:0
+}
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  background-image:linear-gradient(rgba(255,34,34,.045) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,34,34,.045) 1px,transparent 1px);
+  background-size:48px 48px;
+  pointer-events:none;
+  z-index:0
+}
+
+/* ---------- LOADING ---------- */
+#loading{position:fixed;inset:0;background:var(--navy);display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;gap:18px}
+.spin-loader{width:36px;height:36px;border:2.5px solid var(--navy5);border-top-color:var(--blue2);border-radius:50%;animation:spinning .7s linear infinite}
+@keyframes spinning{to{transform:rotate(360deg)}}
+.load-text{font-size:12px;color:var(--text3);font-family:"JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+
+/* ---------- LOGIN ---------- */
+#login-page{display:none;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;gap:32px;padding:24px;position:relative;z-index:1;background:radial-gradient(ellipse at 50% -10%,rgba(30,111,217,.2) 0%,transparent 60%),radial-gradient(ellipse at 80% 80%,rgba(90,60,200,.08) 0%,transparent 50%)}
+.login-card{background:linear-gradient(180deg,var(--navy2),var(--navy3));border:1px solid var(--border2);border-radius:22px;padding:52px 44px;text-align:center;max-width:420px;width:100%;box-shadow:var(--shadow-md),0 0 80px rgba(30,111,217,.1);animation:fadeUp .5s var(--ease) both}
+.login-card img{width:88px;height:88px;margin-bottom:22px;border-radius:18px;display:block;margin-inline:auto;box-shadow:0 6px 24px rgba(30,111,217,.25)}
+.login-card h1{font-size:25px;font-weight:700;margin-bottom:8px;letter-spacing:.01em;display:flex;align-items:center;justify-content:center;gap:8px}
+.login-card h1 .lock-ic{width:20px;height:20px;color:var(--blue3);flex-shrink:0}
+.login-card h1 em{color:var(--blue3);font-style:normal}
+.login-card p{color:var(--text2);font-size:13px;margin-bottom:30px;line-height:1.65}
+.login-features{display:flex;flex-direction:column;gap:11px;margin-bottom:34px;text-align:left;padding:18px 18px;background:rgba(30,111,217,.04);border:1px solid var(--border);border-radius:12px}
+.login-feat{display:flex;align-items:center;gap:11px;font-size:12.5px;color:var(--text2)}
+.login-feat svg{width:15px;height:15px;color:var(--blue3);flex-shrink:0}
+.btn-discord{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 24px;background:var(--blue2);border:none;border-radius:11px;color:#02060F;font-family:"Space Grotesk",sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s var(--ease);letter-spacing:.02em}
+.btn-discord:hover{background:var(--blue3);transform:translateY(-1px);box-shadow:0 10px 30px rgba(45,142,255,.35)}
+.btn-discord:active{transform:translateY(0)}
+.btn-discord svg{width:19px;height:19px;fill:#02060F}
+
+/* ---------- DASHBOARD SHELL ---------- */
+#dashboard{display:none;min-height:100vh;position:relative;z-index:1}
+.db-container{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+
+.hamburger{display:none;background:none;border:1px solid var(--border);color:var(--text2);font-size:0;width:36px;height:36px;border-radius:8px;cursor:pointer;align-items:center;justify-content:center;transition:all .2s var(--ease)}
+.hamburger:hover{color:var(--blue3);border-color:var(--border2);background:rgba(30,111,217,.08)}
+.hamburger svg{width:18px;height:18px}
+
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(2,6,15,.6);z-index:240;opacity:0;transition:opacity .25s var(--ease)}
+.sidebar-overlay.show{display:block;opacity:1}
+
+.db-sidebar{background:var(--navy2);border-right:1px solid var(--border);padding:1.75rem 0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;position:sticky;top:0}
+.sidebar-brand{display:flex;align-items:center;gap:10px;padding:0 1.5rem;margin-bottom:1.75rem}
+.sidebar-brand img{width:30px;height:30px;border-radius:7px}
+.sidebar-brand-name{font-size:14px;font-weight:700;letter-spacing:.01em}
+.sidebar-brand-name em{color:var(--blue3);font-style:normal}
+
+.sidebar-user{padding:.85rem 1rem;margin:0 1rem 1.5rem;display:flex;align-items:center;gap:12px;background:rgba(30,111,217,.05);border:1px solid var(--border);border-radius:12px}
+.sidebar-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#0F1D3A,#1E4A8A);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--blue3);flex-shrink:0;overflow:hidden;border:1px solid var(--border2)}
+.sidebar-avatar img{width:100%;height:100%;object-fit:cover}
+.sidebar-info{flex:1;min-width:0}
+.sidebar-name{font-size:12.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-tag{font-size:10px;color:var(--text3);font-family:"JetBrains Mono",monospace;margin-top:1px}
+
+.sidebar-menu{flex:1;display:flex;flex-direction:column;gap:0.4rem;padding:0 0.75rem}
+.sidebar-section{display:flex;flex-direction:column;gap:0.25rem;margin-bottom:1.4rem}
+.sidebar-section-title{padding:0.5rem 0.75rem;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text3)}
+.sidebar-link{padding:0.7rem 0.85rem;font-size:13px;font-weight:500;color:var(--text2);border-radius:9px;cursor:pointer;transition:all .18s var(--ease);display:flex;align-items:center;gap:11px;text-decoration:none;border:1px solid transparent}
+.sidebar-link svg{width:16px;height:16px;flex-shrink:0;opacity:.85}
+.sidebar-link:hover{background:rgba(30,111,217,.08);color:var(--text);border-color:var(--border)}
+.sidebar-link.active{background:rgba(255,34,34,.14);border-color:var(--border2);color:var(--blue3)}
+.sidebar-link.active svg{opacity:1}
+
+.sidebar-footer{padding:0 1rem;margin-top:.5rem}
+.sidebar-version{font-size:10px;color:var(--text3);font-family:"JetBrains Mono",monospace;text-align:center;padding-top:.75rem;border-top:1px solid var(--border)}
+
+.db-content-wrapper{display:flex;flex-direction:column;flex:1;min-width:0}
+.db-navbar{display:none;background:rgba(2,6,15,.88);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);padding:0 1.25rem;align-items:center;justify-content:space-between;height:58px;gap:12px;position:sticky;top:0;z-index:90}
+.db-navbar-logo{display:flex;align-items:center;gap:9px}
+.db-navbar-logo img{width:26px;height:26px;border-radius:6px}
+.db-navbar-title{font-size:15px;font-weight:600;color:var(--text)}
+
+.db-content{padding:2rem;overflow-y:auto;flex:1}
+.db-page{display:none}
+.db-page.active{display:block;animation:fadeUp .4s var(--ease) both}
+
+.page-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.5rem}
+.page-title{font-size:21px;font-weight:700;letter-spacing:-.01em}
+.page-sub{font-size:12.5px;color:var(--text3)}
+
+/* ---------- CARD ---------- */
+.card{background:var(--navy2);border:1px solid var(--border);border-radius:var(--r);padding:1.5rem 1.6rem;position:relative;overflow:hidden;transition:border-color .25s var(--ease),transform .25s var(--ease),box-shadow .25s var(--ease);animation:fadeUp .5s var(--ease) both}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--blue) 50%,transparent);opacity:0;transition:opacity .3s}
+.card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.card:hover::before{opacity:.5}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+.label{display:flex;align-items:center;gap:9px;font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--text3);margin-bottom:1.1rem}
+.label::before{content:"";display:block;width:2px;height:13px;background:var(--blue);border-radius:2px;flex-shrink:0}
+.label svg{width:13px;height:13px;color:var(--blue3);margin-right:-2px}
+
+.saldo-num{font-size:46px;font-weight:700;font-family:"JetBrains Mono",monospace;color:var(--blue3);letter-spacing:-2px;line-height:1;margin-bottom:.35rem}
+.saldo-num .cur{font-size:19px;color:var(--text3);font-weight:400;vertical-align:top;margin-top:7px;display:inline-block;letter-spacing:0}
+.saldo-sub{font-size:12px;color:var(--text3)}
+.saldo-icon{position:absolute;right:1.5rem;top:1.5rem;width:44px;height:44px;border-radius:11px;background:rgba(30,111,217,.1);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s var(--ease)}
+.saldo-icon:hover{background:rgba(30,111,217,.18);border-color:var(--border2)}
+.saldo-icon svg{width:19px;height:19px}
+
+.key-empty{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text3);padding:.4rem 0}
+.key-empty svg{width:16px;height:16px;flex-shrink:0}
+
+.key-script-box{background:#040A16;border:1px solid var(--border2);border-radius:10px;padding:16px 44px 16px 18px;font-family:"JetBrains Mono",monospace;font-size:.78rem;line-height:1.85;color:var(--text2);position:relative;margin-bottom:12px;overflow-x:auto;box-shadow:inset 0 2px 16px rgba(0,0,0,.4)}
+.key-script-box .eye-btn{position:absolute;top:11px;right:11px;background:rgba(30,111,217,.08);border:1px solid var(--border);border-radius:7px;cursor:pointer;color:var(--text3);transition:.2s;padding:5px;display:flex}
+.key-script-box .eye-btn:hover{color:var(--blue3);border-color:var(--border2)}
+.key-script-box .eye-btn svg{width:14px;height:14px}
+.ks-purple{color:#c084fc}
+.ks-gray{color:var(--text3)}
+.ks-white{color:var(--text)}
+.ks-blue{color:var(--blue3)}
+.ks-yellow{color:#e8c468}
+.ks-load{display:block;margin-top:8px;color:#7da8e0;word-break:break-all;font-size:.74rem}
+
+.btn-copy-script{width:100%;background:transparent;border:1px solid rgba(192,132,252,.3);color:#c084fc;padding:12px;border-radius:10px;font-family:"Space Grotesk",sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-copy-script:hover{background:rgba(192,132,252,.08);border-color:#c084fc}
+.btn-copy-script svg{width:15px;height:15px}
+
+.btn-get-role,.btn-reset-hwid{padding:10px;border-radius:9px;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .2s var(--ease);font-family:"Space Grotesk",sans-serif;border:1px solid var(--border2);background:rgba(30,111,217,.07);color:var(--text2)}
+.btn-get-role:hover,.btn-reset-hwid:hover{background:rgba(30,111,217,.14);color:var(--text);border-color:var(--border3)}
+.btn-get-role svg,.btn-reset-hwid svg{width:14px;height:14px}
+
+.key-status-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem}
+.key-status-on{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--green)}
+.key-status-off{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--text3)}
+.key-status-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.key-paused-banner{font-size:11.5px;color:var(--amber);background:var(--amber-bg);border:1px solid var(--amber-border);border-radius:8px;padding:8px 10px;margin-bottom:.85rem}
+
+/* ---------- STATS ---------- */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.stat{background:var(--navy2);border:1px solid var(--border);border-radius:var(--r);padding:1.1rem 1.3rem;display:flex;align-items:center;gap:.9rem;transition:all .25s var(--ease);animation:fadeUp .5s var(--ease) both}
+.stat:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.stat-ic{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(30,111,217,.1);border:1px solid var(--border);flex-shrink:0}
+.stat-ic svg{width:19px;height:19px;color:var(--blue)}
+.stat-v{font-size:19px;font-weight:700;font-family:"JetBrains Mono",monospace;color:var(--text);letter-spacing:-.5px}
+.stat-l{font-size:10px;color:var(--text3);margin-top:2px;letter-spacing:.06em;text-transform:uppercase}
+
+/* ---------- BUY CARD ---------- */
+.buy-card-inner{text-align:center;padding:1.75rem 1rem}
+.buy-plan-name{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--blue3);margin-bottom:1.25rem;padding:.4rem .9rem;background:rgba(30,111,217,.08);border:1px solid var(--border);border-radius:99px}
+.buy-plan-name svg{width:15px;height:15px}
+.btn-buy{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:.95rem;background:var(--blue);border:none;border-radius:10px;color:#02060F;font-weight:700;font-size:14px;cursor:pointer;transition:all .2s var(--ease);font-family:"Space Grotesk",sans-serif}
+.btn-buy:hover:not(:disabled){background:var(--blue3);transform:translateY(-1px);box-shadow:0 10px 26px rgba(45,142,255,.3)}
+.btn-buy:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-buy svg{width:17px;height:17px}
+
+.plan-info-box{background:linear-gradient(135deg,rgba(30,111,217,.08),rgba(10,20,40,.4));border:1px solid var(--border);border-radius:10px;padding:1rem 1.1rem;text-align:center;margin-bottom:1.1rem}
+.plan-access-label{font-size:14.5px;font-weight:700;color:var(--blue3);margin-bottom:5px}
+.plan-desc{font-size:12px;color:var(--text2);line-height:1.55}
+
+.hours-stepper{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.1rem;padding:.9rem 1rem;background:rgba(30,111,217,.05);border:1px solid var(--border);border-radius:10px;flex-wrap:wrap}
+.hours-stepper-label{font-size:12.5px;font-weight:600;color:var(--text2)}
+.hours-stepper-control{display:flex;align-items:center;gap:.6rem;width:100%}
+.hours-btn{width:38px;height:38px;border-radius:9px;background:var(--navy3);border:1px solid var(--border2);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s var(--ease);flex-shrink:0}
+.hours-btn svg{width:15px;height:15px}
+.hours-btn:hover{background:rgba(30,111,217,.15);border-color:var(--blue2);color:var(--blue3)}
+.hours-btn-plus{width:46px;height:46px;background:var(--blue2);border-color:var(--blue2);color:#02060F;box-shadow:0 4px 16px rgba(45,142,255,.25)}
+.hours-btn-plus svg{width:19px;height:19px}
+.hours-btn-plus:hover{background:var(--blue3);border-color:var(--blue3);color:#02060F;box-shadow:0 6px 20px rgba(45,142,255,.4)}
+.hours-input{flex:1;min-width:0;background:var(--navy3);border:1.5px solid var(--border2);border-radius:9px;padding:.6rem .5rem;font-family:"JetBrains Mono",monospace;font-size:18px;font-weight:700;color:var(--text);text-align:center;transition:all .2s var(--ease)}
+.hours-input:focus{outline:none;border-color:var(--blue2);background:var(--navy4);box-shadow:0 0 0 3px rgba(30,111,217,.12)}
+.hours-input::-webkit-outer-spin-button,.hours-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.hours-input[type=number]{-moz-appearance:textfield}
+
+.buy-section-cosmic{display:flex;flex-direction:column;gap:.9rem}
+.balance-info{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--text2);flex-wrap:wrap;gap:.5rem;padding:0 .15rem}
+.balance-info strong{color:var(--text);font-weight:700;font-family:"JetBrains Mono",monospace}
+
+/* ---------- TOASTS (estilo Sonner) ---------- */
+#toast-container{position:fixed;top:18px;right:18px;z-index:700;display:flex;flex-direction:column;gap:10px;max-width:min(360px,92vw);pointer-events:none}
+.sonner-toast{display:flex;align-items:flex-start;gap:11px;background:rgba(10,18,36,.92);backdrop-filter:blur(14px);border:1px solid var(--border2);border-radius:12px;padding:13px 14px;box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.02) inset;pointer-events:auto;opacity:0;transform:translateX(36px) scale(.9) rotate(1.5deg);transform-origin:top right;transition:opacity .45s cubic-bezier(.16,1,.3,1),transform .55s cubic-bezier(.16,1,.3,1);will-change:transform,opacity;max-width:100%;position:relative;overflow:hidden}
+.sonner-toast.show{opacity:1;transform:translateX(0) scale(1) rotate(0deg)}
+.sonner-toast.leaving{opacity:0;transform:translateX(40px) scale(.92) rotate(-1deg);transition:opacity .22s cubic-bezier(.4,0,1,1),transform .28s cubic-bezier(.4,0,1,1)}
+.sonner-toast::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:currentColor;opacity:.35;transform:scaleX(1);transform-origin:left;transition:transform linear}
+.sonner-toast.success::after{color:var(--green)}
+.sonner-toast.error::after{color:var(--red)}
+.sonner-toast.info::after{color:var(--blue3)}
+.sonner-toast.bar-run::after{transform:scaleX(0);transition-duration:var(--toast-duration,4s)}
+.sonner-ic{width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transform:scale(0);transition:transform .4s cubic-bezier(.34,1.76,.64,1) .12s}
+.sonner-toast.show .sonner-ic{transform:scale(1)}
+.sonner-ic svg{width:13px;height:13px}
+.sonner-toast.success .sonner-ic{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.sonner-toast.error .sonner-ic{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+.sonner-toast.info .sonner-ic{background:rgba(30,111,217,.12);color:var(--blue3);border:1px solid var(--border2)}
+.sonner-body{flex:1;min-width:0;opacity:0;transform:translateY(3px);transition:all .35s var(--ease) .08s}
+.sonner-toast.show .sonner-body{opacity:1;transform:translateY(0)}
+.sonner-msg{font-size:12.5px;font-weight:600;color:var(--text);line-height:1.45;word-break:break-word}
+.sonner-close{flex-shrink:0;width:18px;height:18px;border-radius:5px;display:flex;align-items:center;justify-content:center;color:var(--text3);cursor:pointer;transition:all .15s var(--ease);margin-top:1px}
+.sonner-close:hover{color:var(--text);background:rgba(255,255,255,.06);transform:rotate(90deg)}
+.sonner-close svg{width:11px;height:11px}
+
+@keyframes sonner-pulse{0%{box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.02) inset,0 0 0 0 currentColor}100%{box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.02) inset,0 0 0 8px transparent}}
+.sonner-toast.success.show{animation:sonner-pulse .6s ease-out;color:var(--green-border)}
+.sonner-toast.error.show{animation:sonner-pulse .6s ease-out;color:var(--red-border)}
+
+/* ---------- DEPOSIT MODAL ---------- */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(2,6,15,.82);backdrop-filter:blur(8px);z-index:600;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.show{display:flex}
+.modal-box{background:linear-gradient(180deg,var(--navy2),var(--navy3));border:1px solid var(--border2);border-radius:18px;padding:1.75rem 1.6rem;max-width:420px;width:100%;max-height:90vh;overflow-y:auto;position:relative;box-shadow:var(--shadow-md),0 0 60px rgba(30,111,217,.12);animation:fadeUp .3s var(--ease) both}
+.modal-close{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:8px;background:rgba(30,111,217,.08);border:1px solid var(--border);color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s var(--ease)}
+.modal-close:hover{background:rgba(240,90,90,.1);border-color:var(--red-border);color:var(--red)}
+.modal-close svg{width:15px;height:15px}
+.modal-title{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:700;margin-bottom:4px;padding-right:2rem}
+.modal-title svg{width:19px;height:19px;color:var(--blue3)}
+.modal-sub{font-size:12.5px;color:var(--text3);margin-bottom:1.4rem}
+.modal-tabs{display:flex;gap:8px;margin-bottom:1.2rem}
+.modal-tab{flex:1;padding:10px;background:rgba(58,88,120,.08);border:1px solid var(--border);border-radius:9px;color:var(--text3);font-weight:600;font-size:13px;cursor:pointer;transition:all .2s var(--ease);font-family:"Space Grotesk",sans-serif}
+.modal-tab.active{background:rgba(30,111,217,.16);border-color:var(--border3);color:var(--blue3)}
+.modal-tab:hover:not(.active){border-color:var(--border2);color:var(--text2)}
+
+/* ---------- EMPTY STATES ---------- */
+.empty-state{display:flex;flex-direction:column;align-items:center;gap:.6rem;text-align:center;padding:2.25rem 1rem;color:var(--text3)}
+.empty-state svg{width:34px;height:34px;opacity:.6}
+.empty-state span{font-size:13px}
+
+/* ---------- BUYERS LIST ---------- */
+.buyer-item{display:flex;align-items:center;gap:12px;padding:1rem;background:rgba(30,111,217,.05);border:1px solid var(--border);border-radius:10px;transition:all .2s var(--ease)}
+.buyer-item:hover{border-color:var(--border2);background:rgba(30,111,217,.08)}
+.buyer-name{font-size:13px;font-weight:600;color:var(--text)}
+
+/* ---------- TOP DEPOSITS ---------- */
+.top-deposit-item{display:flex;align-items:center;gap:.85rem;padding:.9rem 1rem .9rem 2.6rem;background:rgba(30,111,217,.05);border:1px solid var(--border);border-radius:10px;transition:all .2s var(--ease);position:relative;animation:fadeUp .4s var(--ease) both}
+.top-deposit-item:hover{border-color:var(--border2);background:rgba(30,111,217,.08);transform:translateX(2px)}
+.top-deposit-rank{position:absolute;top:50%;left:10px;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:var(--navy4);border:1px solid var(--border2);color:var(--text3)}
+.top-deposit-rank.rank-1{background:linear-gradient(135deg,#FFD700,#FFA500);color:#02060F;border-color:#FFD700;box-shadow:0 0 12px rgba(255,215,0,.35)}
+.top-deposit-rank.rank-2{background:linear-gradient(135deg,#C0C0C0,#9CA3AF);color:#02060F;border-color:#C0C0C0;box-shadow:0 0 12px rgba(192,192,192,.3)}
+.top-deposit-rank.rank-3{background:linear-gradient(135deg,#CD7F32,#B8733E);color:#02060F;border-color:#CD7F32;box-shadow:0 0 12px rgba(205,127,50,.3)}
+.top-deposit-av{width:38px;height:38px;border-radius:50%;flex-shrink:0;overflow:hidden;border:1px solid var(--border2);background:var(--navy4);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--blue3)}
+.top-deposit-av img{width:100%;height:100%;object-fit:cover}
+.top-deposit-info{flex:1;min-width:0}
+.top-deposit-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-deposit-count{font-size:10.5px;color:var(--text3);margin-top:2px}
+.top-deposit-amount{font-family:"JetBrains Mono",monospace;font-size:14.5px;font-weight:700;color:var(--green);flex-shrink:0}
+
+/* ---------- ORDERS LIST ---------- */
+.order-item{display:flex;align-items:center;gap:12px;padding:.9rem 1rem;background:rgba(30,111,217,.05);border:1px solid var(--border);border-radius:10px;transition:all .2s var(--ease)}
+.order-item:hover{border-color:var(--border2);background:rgba(30,111,217,.08)}
+.order-ic{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(30,111,217,.1);border:1px solid var(--border)}
+.order-ic svg{width:16px;height:16px;color:var(--blue3)}
+.order-ic.out{background:var(--red-bg);border-color:var(--red-border)}
+.order-ic.out svg{color:var(--red)}
+.order-ic.in{background:var(--green-bg);border-color:var(--green-border)}
+.order-ic.in svg{color:var(--green)}
+.order-info{flex:1;min-width:0}
+.order-desc{font-size:12.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.order-date{font-size:10.5px;color:var(--text3);margin-top:2px}
+.order-amount{font-family:"JetBrains Mono",monospace;font-size:13.5px;font-weight:700;flex-shrink:0}
+.order-amount.pos{color:var(--green)}
+.order-amount.neg{color:var(--red)}
+
+/* ---------- SETTINGS / PROFILE ---------- */
+.profile-head{display:flex;align-items:center;gap:1.5rem;padding:1.5rem;background:rgba(30,111,217,.05);border:1px solid var(--border);border-radius:12px;margin-bottom:1.25rem}
+.profile-head img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--border2)}
+.profile-head-name{font-size:14.5px;font-weight:600;color:var(--text)}
+.profile-head-sub{font-size:11.5px;color:var(--text3);margin-top:3px}
+
+.field-grid{display:flex;flex-direction:column;gap:.85rem;margin-bottom:1.25rem}
+.field-box{padding:1rem;background:rgba(30,111,217,.05);border:1px solid var(--border);border-radius:10px;transition:border-color .2s var(--ease)}
+.field-box:hover{border-color:var(--border2)}
+.field-label{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+.field-value{font-size:13.5px;font-weight:600;color:var(--text)}
+.field-value.mono{font-family:"JetBrains Mono",monospace}
+.mono{font-family:"JetBrains Mono",monospace}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;box-shadow:0 0 8px var(--green)}
+
+.btn-logout{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:.85rem;background:var(--red-bg);border:1px solid var(--red-border);border-radius:10px;color:var(--red);font-weight:600;cursor:pointer;font-size:13.5px;transition:all .2s var(--ease);font-family:"Space Grotesk",sans-serif}
+.btn-logout:hover{background:rgba(240,90,90,.16);border-color:rgba(240,90,90,.4)}
+.btn-logout svg{width:16px;height:16px}
+
+/* ---------- ADMIN ---------- */
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.25rem;margin-bottom:1.5rem}
+.admin-card-desc{font-size:12px;color:var(--text2);margin-bottom:1rem;line-height:1.5}
+.admin-table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border)}
+.admin-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.admin-table th{background:rgba(30,111,217,.08);padding:12px 14px;text-align:left;font-weight:600;color:var(--text2);border-bottom:1px solid var(--border);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.admin-table td{padding:12px 14px;border-bottom:1px solid var(--border);color:var(--text2)}
+.admin-table tr:last-child td{border-bottom:none}
+.admin-table tr:hover td{background:rgba(30,111,217,.05)}
+
+.admin-input-group{display:flex;flex-direction:column;gap:.5rem;margin-bottom:.85rem}
+.admin-input-label{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text3)}
+.admin-input{width:100%;padding:11px 13px;background:var(--navy3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;font-family:"Space Grotesk",sans-serif;transition:border-color .2s var(--ease)}
+.admin-input:focus{outline:none;border-color:var(--blue2);box-shadow:0 0 0 3px rgba(45,142,255,.12)}
+.admin-input::placeholder{color:var(--text3)}
+.admin-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;background:var(--blue2);border:none;border-radius:8px;color:#02060F;font-weight:600;cursor:pointer;font-size:12.5px;transition:all .2s var(--ease);font-family:"Space Grotesk",sans-serif}
+.admin-btn:hover{background:var(--blue3);transform:translateY(-1px)}
+.admin-btn svg{width:14px;height:14px}
+.admin-btn.danger{background:var(--red);color:#fff}
+.admin-btn.danger:hover{background:#ff7a7a}
+
+/* ---------- RESPONSIVE ---------- */
+@media(max-width:768px){
+  .hamburger{display:flex}
+  .db-container{grid-template-columns:1fr}
+  .db-sidebar{position:fixed;left:0;top:0;width:248px;height:100vh;z-index:250;transform:translateX(-100%);transition:transform .3s var(--ease);box-shadow:2px 0 30px rgba(0,0,0,.5)}
+  .db-sidebar.open{transform:translateX(0)}
+  .db-navbar{display:flex}
+  .db-content{padding:1.4rem}
+  .stats-row{grid-template-columns:1fr}
+  div[style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important}
+  .page-title{font-size:18px}
+}
+
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:var(--navy)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--border3)}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="spin-loader"></div>
+  <div class="load-text">Carregando</div>
+</div>
+
+<!-- LOGIN -->
+<div id="login-page">
+  <div class="login-card">
+    <img src="https://i.postimg.cc/G3z9LMH4/image-1.png" alt="Cerberus Notify">
+    <h1>🔥 <em>Cerberus</em> Notify</h1>
+    <p>O melhor notificador de brainrots do mercado</p>
+    <div class="login-features">
+      <div class="login-feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>
+        <span>📡 Scanner em tempo real</span>
+      </div>
+      <div class="login-feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        <span>⚡ Auto Join automático</span>
+      </div>
+      <div class="login-feat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>
+        <span>🔒 Segurança avançada</span>
+      </div>
+    </div>
+    <button class="btn-discord" onclick="loginWithDiscord()">
+      <svg viewBox="0 0 24 24"><path d="M20.317 4.492c-1.53-.742-3.17-1.297-4.885-1.515a.074.074 0 0 0-.079.037c-.211.375-.445.864-.608 1.25a18.565 18.565 0 0 0-5.487 0c-.163-.386-.397-.875-.61-1.25a.077.077 0 0 0-.079-.037A19.738 19.738 0 0 0 3.677 4.492a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.975 14.975 0 0 0 1.293-2.1.074.074 0 0 0-.041-.104 13.091 13.091 0 0 1-1.86-.89.075.075 0 0 1-.008-.125c.125-.093.25-.19.371-.287a.075.075 0 0 1 .078-.01c3.9 1.783 8.113 1.783 12.002 0a.075.075 0 0 1 .079.009c.12.098.246.195.371.288a.075.075 0 0 1-.006.125c-.595.344-1.22.635-1.86.89a.075.075 0 0 0-.041.104c.36.687.772 1.341 1.293 2.1a.077.077 0 0 0 .084.028 19.963 19.963 0 0 0 6.002-3.03.077.077 0 0 0 .032-.057c.5-4.467.151-8.95-.882-13.565a.061.061 0 0 0-.032-.027zM8.02 15.33c-1.183 0-2.157-.965-2.157-2.156 0-1.193.93-2.157 2.157-2.157 1.226 0 2.157.964 2.157 2.157 0 1.19-.93 2.155-2.157 2.155zm7.975 0c-1.183 0-2.157-.965-2.157-2.156 0-1.193.93-2.157 2.157-2.157 1.226 0 2.157.964 2.157 2.157 0 1.19-.931 2.155-2.157 2.155z"/></svg>
+      🚀 Entrar com Discord
+    </button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleDBSidebar()"></div>
+  <div class="db-container">
+    <aside class="db-sidebar" id="db-sidebar">
+      <div class="sidebar-brand">
+  <img src="https://i.postimg.cc/G3z9LMH4/image-1.png" alt="StealABrainRot">
+  <span class="sidebar-brand-name"><em>Cerberus</em> Notifier</span>
+</div>
+
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="sidebar-avatar">U</div>
+        <div class="sidebar-info">
+          <div class="sidebar-name" id="sidebar-name">Carregando...</div>
+          <div class="sidebar-tag" id="sidebar-tag">ID:—</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-menu">
+        <div class="sidebar-section">
+          <div class="sidebar-link active" data-page="dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            Dashboard
+          </div>
+          <div class="sidebar-link" data-page="orders">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+            Orders
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Other</div>
+          <div class="sidebar-link" data-page="buyers">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Slots Active
+          </div>
+          <div class="sidebar-link" data-page="topdeposits">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            Top Deposits
+          </div>
+          <div class="sidebar-link" data-page="settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Settings
+          </div>
+          <div class="sidebar-link" data-page="admin" style="display:none" id="admin-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg>
+            Admin Panel
+          </div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-version">v1.0 · Cerberus Notifier</div>
+      </div>
+    </aside>
+
+    <div class="db-content-wrapper">
+      <nav class="db-navbar" id="db-navbar">
+        <button class="hamburger" onclick="toggleDBSidebar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <div class="db-navbar-logo">
+  <img src="https://i.postimg.cc/G3z9LMH4/image-1.png" alt="StealABrainRot">
+  <div class="db-navbar-title">Dashboard</div>
+</div>
+        <div></div>
+      </nav>
+
+      <main class="db-content" id="db-content">
+        <!-- DASHBOARD PAGE -->
+        <div id="page-dashboard" class="db-page active">
+          <div class="page-header">
+            <div>
+              <div class="page-title">Dashboard</div>
+              <div class="page-sub">Visão geral da sua conta</div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem">
+            <div class="card">
+              <div class="label">Seu Saldo</div>
+              <div class="saldo-icon" onclick="openDepositModal()" title="Adicionar saldo">
+                <svg fill="none" stroke="var(--blue3)" stroke-width="1.6" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+              </div>
+              <div class="saldo-num"><span class="cur">R$</span><span id="user-balance">0,00</span></div>
+              <div class="saldo-sub">disponível para comprar</div>
+            </div>
+
+            <div class="card">
+              <div class="label">Sua Chave</div>
+              <div id="key-section" class="key-empty">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                Sem chave ativa
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-row" style="margin-bottom:1.25rem">
+            <div class="stat">
+              <div class="stat-ic"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+              <div><div class="stat-v" id="time-left">—</div><div class="stat-l">Tempo restante</div></div>
+            </div>
+            <div class="stat">
+              <div class="stat-ic"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+              <div><div class="stat-v" id="online-users">—</div><div class="stat-l">Online agora</div></div>
+            </div>
+            <div class="stat">
+              <div class="stat-ic"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+              <div><div class="stat-v" id="slots-used">— /—</div><div class="stat-l">Slots usados</div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M11 3 8 9l4 12 4-12-3-6"/><path d="M2 9h20"/></svg>
+              Comprar Acesso
+            </div>
+
+            <div class="plan-info-box">
+              <div class="plan-access-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:5px"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                Access all logs max: 100B
+              </div>
+              <div class="plan-desc">Acesso completo a todos os logs do Cerberus Notifier</div>
+            </div>
+
+            <div class="hours-stepper">
+              <span class="hours-stepper-label">Quantidade de horas</span>
+              <div class="hours-stepper-control">
+                <button class="hours-btn" onclick="changeHours(-1)" aria-label="Diminuir">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg>
+                </button>
+                <input type="number" class="hours-input" id="hours-value" value="1" min="1" oninput="onHoursInput(this.value)">
+                <button class="hours-btn hours-btn-plus" onclick="changeHours(1)" aria-label="Aumentar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="buy-section-cosmic">
+              <div class="balance-info">
+                <span>Total: <strong id="total-price">R$ 3,00</strong></span>
+                <span>Saldo: <strong>R$ <span id="balance-display">0,00</span></strong></span>
+                <span>Após: <strong id="balance-after-val" style="color:var(--green)">0,00</strong></span>
+              </div>
+              <button class="btn-buy" id="btn-buy-cosmic" onclick="comprarCosmic()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 9h22"/></svg>
+                Comprar agora
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ORDERS PAGE -->
+        <div id="page-orders" class="db-page">
+          <div class="page-header">
+            <div>
+              <div class="page-title">Orders</div>
+              <div class="page-sub">Histórico dos seus pedidos</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="label">Pedidos</div>
+            <div id="orders-list" style="display:flex;flex-direction:column;gap:.65rem">
+              <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+                <span>Carregando pedidos...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BUYERS PAGE -->
+        <div id="page-buyers" class="db-page">
+          <div class="page-header">
+            <div>
+              <div class="page-title">Slots Active</div>
+              <div class="page-sub">Compradores ativos no momento</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Slots Active
+            </div>
+            <div id="buyers-list" style="display:flex;flex-direction:column;gap:.85rem">
+              <div class="buyer-item">
+                <div class="buyer-name">Carregando...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TOP DEPOSITS PAGE -->
+        <div id="page-topdeposits" class="db-page">
+          <div class="page-header">
+            <div>
+              <div class="page-title">Top Deposits</div>
+              <div class="page-sub">Quem mais depositou no Cerberus Notifier</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              Ranking de Depósitos
+            </div>
+            <div id="top-deposits-list" style="display:flex;flex-direction:column;gap:.6rem">
+              <div class="buyer-item">
+                <div class="buyer-name">Carregando...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SETTINGS PAGE -->
+        <div id="page-settings" class="db-page">
+          <div class="page-header">
+            <div>
+              <div class="page-title">Settings</div>
+              <div class="page-sub">Gerencie seu perfil e conta</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="label">Perfil do Usuário</div>
+            <div class="profile-head">
+              <img id="profile-avatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=user" alt="avatar">
+              <div>
+                <div class="profile-head-name" id="profile-name">User#1234</div>
+                <div class="profile-head-sub">Membro desde 2024</div>
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field-box">
+                <div class="field-label">ID do Usuário</div>
+                <div class="field-value mono" id="profile-id">123456789</div>
+              </div>
+              <div class="field-box">
+                <div class="field-label">Nome de Usuário</div>
+                <div class="field-value" id="profile-username">User</div>
+              </div>
+              <div class="field-box">
+                <div class="field-label">Status</div>
+                <div class="field-value" style="color:var(--green);display:flex;align-items:center;gap:7px">
+                  <span class="status-dot"></span>Ativo
+                </div>
+              </div>
+            </div>
+            <button class="btn-logout" onclick="logoutUser()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+              Fazer Logout
+            </button>
+          </div>
+        </div>
+
+        <!-- ADMIN PAGE -->
+        <div id="page-admin" class="db-page">
+          <div class="page-header">
+            <div>
+              <div class="page-title">Admin Panel</div>
+              <div class="page-sub">Ferramentas administrativas</div>
+            </div>
+          </div>
+
+          <div class="admin-grid">
+            <div class="card">
+              <div class="label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                Adicionar Saldo
+              </div>
+              <p class="admin-card-desc">Adiciona saldo na conta de um usuário pelo ID do Discord</p>
+              <div class="admin-input-group">
+                <input type="text" class="admin-input" id="admin-balance-discordid" placeholder="ID do Discord">
+              </div>
+              <div class="admin-input-group">
+                <input type="number" class="admin-input" id="admin-balance-amount" placeholder="Valor (R$)" step="0.01">
+              </div>
+              <button class="admin-btn" onclick="addBalanceToUser()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                Adicionar Saldo
+              </button>
+            </div>
+
+            <div class="card">
+              <div class="label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+                Limpar Cache
+              </div>
+              <p class="admin-card-desc">Limpa o cache de brainrots de todos os usuários conectados</p>
+              <button class="admin-btn" id="btn-clear-cache" onclick="clearCache()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+                Limpar Cache
+              </button>
+            </div>
+
+            <div class="card">
+              <div class="label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                Alterar Preço
+              </div>
+              <p class="admin-card-desc">Define o preço por hora de acesso (usado no cálculo da compra)</p>
+              <div class="admin-input-group">
+                <input type="number" class="admin-input" id="price-input" placeholder="Novo preço por hora (R$)" step="0.01">
+              </div>
+              <button class="admin-btn" id="btn-save-price" onclick="savePrice()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
+                Salvar Preço
+              </button>
+            </div>
+
+            <div class="card">
+              <div class="label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/></svg>
+                Banir Usuário
+              </div>
+              <p class="admin-card-desc">Bane a conta pelo ID do Discord: a pessoa não consegue mais comprar (e a key dela, se tiver, também é travada)</p>
+              <div class="admin-input-group">
+                <input type="text" class="admin-input" id="blacklist-discordid-input" placeholder="ID do Discord">
+              </div>
+              <div class="admin-input-group">
+                <input type="text" class="admin-input" id="blacklist-reason-input" placeholder="Motivo do banimento">
+              </div>
+              <button class="admin-btn danger" id="btn-blacklist" onclick="blacklistUser()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/></svg>
+                Banir Usuário
+              </button>
+            </div>
+
+            <div class="card">
+              <div class="label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 6L9 17l-5-5"/></svg>
+                Remover Banimento
+              </div>
+              <p class="admin-card-desc">Remove o banimento da conta pelo ID do Discord e libera a key dela, se houver</p>
+              <div class="admin-input-group">
+                <input type="text" class="admin-input" id="unblacklist-discordid-input" placeholder="ID do Discord">
+              </div>
+              <button class="admin-btn" style="background:rgba(34,212,126,.14);color:var(--green);border-color:var(--green-border)" id="btn-unblacklist" onclick="unblacklistUser()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+                Remover Banimento
+              </button>
+            </div>
+
+            <div class="card">
+              <div class="label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                Remover Saldo
+              </div>
+              <p class="admin-card-desc">Remove saldo da conta de um usuário pelo ID do Discord</p>
+              <div class="admin-input-group">
+                <input type="text" class="admin-input" id="remove-balance-discordid" placeholder="ID do Discord">
+              </div>
+              <div class="admin-input-group">
+                <input type="number" class="admin-input" id="remove-balance-amount" placeholder="Valor a remover (R$)" step="0.01">
+              </div>
+              <button class="admin-btn danger" id="btn-remove-balance" onclick="removeBalanceFromUser()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg>
+                Remover Saldo
+              </button>
+            </div>
+
+            <div class="card">
+              <div class="label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M10 9v6m4-6v6"/></svg>
+                Pausar/Despausar Todas
+              </div>
+              <p class="admin-card-desc">Pausa ou retoma todas as keys ativas de uma vez</p>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <button class="admin-btn" style="justify-content:center" id="btn-pause-all" onclick="pauseAllKeys()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                  Pausar Todas
+                </button>
+                <button class="admin-btn" style="justify-content:center;background:rgba(34,212,126,.14);color:var(--green);border-color:var(--green-border)" id="btn-unpause-all" onclick="unpauseAllKeys()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9V3z"/></svg>
+                  Despausar Todas
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                Pausar/Despausar por Usuário
+              </div>
+              <p class="admin-card-desc">Pausa ou retoma a key de um usuário específico pelo ID do Discord</p>
+              <div class="admin-input-group">
+                <input type="text" class="admin-input" id="pause-user-discordid" placeholder="ID do Discord">
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <button class="admin-btn" style="justify-content:center" id="btn-pause-user" onclick="pauseUserKey()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                  Pausar
+                </button>
+                <button class="admin-btn" style="justify-content:center;background:rgba(34,212,126,.14);color:var(--green);border-color:var(--green-border)" id="btn-unpause-user" onclick="unpauseUserKey()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9V3z"/></svg>
+                  Despausar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ═══════════════════════════════════════════════════════════════ -->
+          <!-- 🔒 PAINEL DE SEGURANÇA -->
+          <!-- ═══════════════════════════════════════════════════════════════ -->
+          <div class="card" style="grid-column: 1 / -1; margin-top: 2rem;">
+            <div class="label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M12 11v2m0 4h.01"/></svg>
+              🔒 Monitoramento de Segurança
+            </div>
+            <p class="admin-card-desc">Tentativas de intrusão detectadas nas últimas 24 horas</p>
+            
+            <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+              <button class="admin-btn" onclick="loadSecurityAttempts()" id="btn-load-security">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+                Atualizar Lista
+              </button>
+              
+              <button class="admin-btn" style="background: rgba(255, 82, 82, 0.14); color: var(--red); border: 1px solid rgba(255, 82, 82, 0.3);" onclick="clearAllIntrusions()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                Limpar Histórico
+              </button>
+            </div>
+            
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Data/Hora</th>
+                    <th>Tipo</th>
+                    <th>Key</th>
+                    <th>HWID</th>
+                    <th>IP</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="security-attempts-tbody">
+                  <tr><td colspan="6" style="text-align: center; padding: 2rem; color: var(--text3);">Clique em "Atualizar Lista" para carregar tentativas</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+              Usuários Cadastrados
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>Discord ID</th><th>Usuário</th><th>Saldo</th><th>Key</th></tr></thead>
+                <tbody id="admin-users-tbody"><tr><td>—</td><td>Carregando...</td><td>—</td><td>—</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- DEPOSIT MODAL -->
+<div id="deposit-modal" class="modal-overlay">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeDepositModal()" aria-label="Fechar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+
+    <div class="modal-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      Adicionar Saldo
+    </div>
+    <div class="modal-sub">Escolha o método de pagamento</div>
+
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="tab-pix" onclick="switchDepositTab('pix')">PIX</button>
+      <button class="modal-tab" id="tab-crypto" onclick="switchDepositTab('crypto')">Cripto</button>
+    </div>
+
+    <div id="deposit-form">
+      <div id="crypto-currency-select" style="display:none">
+        <div class="field-label" style="margin-bottom:8px">Moeda</div>
+        <div class="modal-tabs" style="margin-bottom:1.1rem">
+          <button class="modal-tab active" id="currency-btc" onclick="selectCryptoCurrency('btc')">₿ Bitcoin</button>
+          <button class="modal-tab" id="currency-ltc" onclick="selectCryptoCurrency('ltc')">Ł Litecoin</button>
+        </div>
+      </div>
+
+      <div class="field-label" style="margin-bottom:8px">Valor (R$)</div>
+      <input type="number" id="deposit-amount" class="admin-input" placeholder="Ex: 25.00" min="1" step="0.01" style="margin-bottom:1.2rem">
+
+      <button class="btn-buy" onclick="createDeposit()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        Gerar Pagamento
+      </button>
+    </div>
+
+    <div id="deposit-qrcode" style="display:none;text-align:center">
+      <div id="crypto-info" style="display:none;margin-bottom:1rem">
+        <div class="saldo-sub" style="margin-bottom:8px">Envie exatamente:</div>
+        <div class="field-box" style="margin-bottom:.75rem">
+          <div class="field-value mono" style="font-size:20px;color:var(--blue3)" id="crypto-amount">0.00</div>
+          <div class="field-label" style="margin-top:4px" id="crypto-currency-label">BTC</div>
+        </div>
+        <div class="saldo-sub" style="margin-bottom:8px">Para o endereço:</div>
+      </div>
+      <img id="qrcode-image" src="" alt="QR Code" style="max-width:220px;margin:0 auto 1rem;border-radius:10px;display:none">
+      <div class="field-box mono" style="word-break:break-all;font-size:11.5px;color:var(--text2);text-align:left;margin-bottom:1rem" id="payment-code"></div>
+      <button class="admin-btn" style="width:100%;justify-content:center;margin:0 0 .9rem" onclick="copyPaymentCode()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copiar <span id="copy-label">Código</span>
+      </button>
+      <div class="saldo-sub">Aguardando confirmação do pagamento...</div>
+      <div class="saldo-sub" style="margin-top:6px">Expira em <span id="expires-timer" style="color:var(--text)">30:00</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// 🔥 CONFIGURAÇÃO DO SUPABASE
+const supabaseClient = supabase.createClient(
+  "https://tfpfoyvatrggisbjcczf.supabase.co",
+  "sb_publishable_Kbqby0An5R6VtENMwI9-LA_A6w_uNxe"
+);
+const pages = {'dashboard':'Dashboard','orders':'Orders','buyers':'Slots Active','topdeposits':'Top Deposits','settings':'Settings','admin':'Admin Panel'};
+
+let userData = null;
+let pricePerHour = 3.00;
+let currentHours = 1;
+let onlineRefreshTimer = null;
+
+function getToken(){ return localStorage.getItem("Cerberus_jwt"); }
+
+// ✅ PROTEÇÃO XSS: Sanitiza HTML antes de inserir no DOM
+function sanitizeHTML(str) {
+  const temp = document.createElement('div');
+  temp.textContent = str;
+  return temp.innerHTML;
+}
+
+// ✅ PROTEÇÃO XSS: Valida e sanitiza input do usuário
+function sanitizeInput(input) {
+  if (typeof input !== 'string') return input;
+  
+  // Remove tags HTML perigosas
+  input = input.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
+  input = input.replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, '');
+  input = input.replace(/<object\b[^<]*(?:(?!<\/object>)<[^<]*)*<\/object>/gi, '');
+  input = input.replace(/<embed\b[^<]*(?:(?!<\/embed>)<[^<]*)*<\/embed>/gi, '');
+  input = input.replace(/on\w+\s*=/gi, ''); // Remove event handlers
+  input = input.replace(/javascript:/gi, ''); // Remove javascript: protocol
+  
+  return input;
+}
+function setToken(t){ localStorage.setItem("Cerberus_jwt",t); }
+function clearToken(){ localStorage.removeItem("Cerberus_jwt"); }
+function authHeaders(){
+  const t = getToken();
+  return t ? {"Authorization":`Bearer ${t}`,"Content-Type":"application/json"} : {"Content-Type":"application/json"};
+}
+
+async function init(){
+  document.getElementById("loading").style.display = "flex";
+
+  // 🔥 VERIFICA SE O USUÁRIO JÁ ESTÁ LOGADO
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  
+  if (session) {
+    // Usuário já logado
+    const user = session.user;
+    userData = {
+      discordId: user.id,
+      discordTag: user.user_metadata.full_name || user.email,
+      avatar: user.user_metadata.avatar_url,
+      balance: 0,
+      key: null
+    };
+    
+    document.getElementById("loading").style.display = "none";
+    document.getElementById("login-page").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+    
+    loadDashboardData();
+    loadOnline();
+    loadTopDeposits();
+    loadOrders();
+  } else {
+    document.getElementById("loading").style.display = "none";
+    document.getElementById("login-page").style.display = "flex";
+    document.getElementById("dashboard").style.display = "none";
+  }
+}
+
+function avatarUrl(u){
+  if(u && u.avatar){
+    return `https://cdn.discordapp.com/avatars/${u.discordId}/${u.avatar}.png`;
+  }
+  return `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent((u&&u.discordTag)||"user")}`;
+}
+
+function loadDashboardData(){
+  if(!userData) return;
+  const userId = userData.discordId || "—";
+  const username = userData.discordTag || "Usuário";
+  const avatar = avatarUrl(userData);
+
+  document.getElementById('sidebar-avatar').innerHTML = `<img src="${avatar}" alt="avatar">`;
+  document.getElementById('sidebar-name').textContent = username;
+  document.getElementById('sidebar-tag').textContent = `ID:${userId}`;
+
+  document.getElementById('profile-avatar').src = avatar;
+  document.getElementById('profile-name').textContent = username;
+  document.getElementById('profile-id').textContent = userId;
+  document.getElementById('profile-username').textContent = username.split('#')[0];
+
+  document.getElementById('user-balance').textContent = fmtBRL(userData.balance || 0);
+
+  renderKeySection();
+  updateBuyPrice();
+
+  // ✅ SEGURANÇA: Verificar se é admin e remover painel se não for
+  const ADMIN_IDS = ["1373551559841153134"];
+  const isAdmin = userData && ADMIN_IDS.includes(String(userData.discordId));
+  
+  if (!isAdmin) {
+    // Remove admin link e página do DOM completamente
+    const adminLink = document.getElementById('admin-link');
+    const adminPage = document.getElementById('page-admin');
+    if (adminLink) adminLink.remove();
+    if (adminPage) adminPage.remove();
+    console.log('[SECURITY] Admin panel removido - usuário não autorizado');
+  } else {
+    document.getElementById('admin-link').style.display = 'flex';
+    console.log('[SECURITY] Admin panel habilitado para:', userData.discordId);
+  }
+}
+
+function fmtBRL(n){
+  return Number(n||0).toFixed(2).replace(".",",");
+}
+
+function initials(name){
+  return (name||"").replace(/[^a-zA-Z0-9]/g,"").slice(0,2).toUpperCase() || "??";
+}
+
+const SCRIPT_URL = "https://cerberusshield.squareweb.app/files/v3/loaders/102f8c3e-f7c2-4c82-9cec-214ddbbd66c7";
+let keyRevealed = false;
+
+function maskKey(k){
+  if(!k) return "";
+  if(k.length <= 8) return k[0] + "***" + k.slice(-1);
+  return k.slice(0,4) + "•".repeat(Math.min(8, k.length-8)) + k.slice(-4);
+}
+
+function renderKeySection(){
+  const el = document.getElementById('key-section');
+  if(!el) return;
+  if(!userData || !userData.key){
+    el.classList.add('key-empty');
+    el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>Sem chave ativa`;
+    document.getElementById('time-left').textContent = "—";
+    return;
+  }
+
+  const k = userData.key;
+  keyRevealed = false;
+  el.classList.remove('key-empty');
+
+  const isPaused = !!k.paused;
+  const masked = maskKey(k.name);
+  window._keyFull = k.name;
+
+  el.innerHTML = `
+    <div class="key-status-row">
+      ${isPaused
+        ? `<div class="key-status-off"><span class="key-status-dot"></span>Pausada</div>`
+        : `<div class="key-status-on"><span class="key-status-dot"></span>Ativa</div>`}
+    </div>
+    ${isPaused ? `<div class="key-paused-banner">⏸ Chave pausada pelo admin</div>` : ""}
+    <div class="key-script-box">
+      <button class="eye-btn" onclick="toggleReveal()" title="Mostrar/ocultar key">
+        <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+      <div><span class="ks-purple">getgenv(). CerberusJoiner</span> <span class="ks-gray">=</span> <span class="ks-white">{</span></div>
+      <div style="padding-left:18px"><span class="ks-gray">[</span><span class="ks-blue">"Key"</span><span class="ks-gray">]</span> <span class="ks-gray">=</span> <span class="ks-yellow" id="key-val-display">"${masked}"</span><span class="ks-gray">,</span></div>
+      <div style="padding-left:18px"><span class="ks-gray">[</span><span class="ks-blue">"Discord ID"</span><span class="ks-gray">]</span> <span class="ks-gray">=</span> <span class="ks-white">"${userData.discordId}"</span><span class="ks-gray">,</span></div>
+      <div><span class="ks-white">}</span></div>
+      <span class="ks-load">loadstring(game:HttpGet("${SCRIPT_URL}"))()</span>
+    </div>
+    <button class="btn-copy-script" onclick="copyScript('${k.name}','${userData.discordId}')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      Copiar Script
+    </button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+      <button class="btn-get-role" onclick="getRole()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        Get Role
+      </button>
+      <button class="btn-reset-hwid" onclick="resetHwid()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
+        Reset HWID
+      </button>
+    </div>`;
+
+  document.getElementById('time-left').textContent = k.timeLeft || (k.expiry === null ? "Lifetime" : "—");
+}
+
+function toggleReveal(){
+  keyRevealed = !keyRevealed;
+  const elv = document.getElementById('key-val-display');
+  const ic = document.getElementById('eye-icon');
+  if(!elv) return;
+  if(keyRevealed){
+    elv.textContent = `"${window._keyFull}"`;
+    ic.innerHTML = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>`;
+  } else {
+    elv.textContent = `"${maskKey(window._keyFull)}"`;
+    ic.innerHTML = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+  }
+}
+
+function copyScript(kFull, dId){
+  const script = `getgenv(). Cerberus Joiner = {
+    ["Key"] = "${kFull}",
+    ["Discord ID"] = "${dId}",
+}
+
+loadstring(game:HttpGet("${SCRIPT_URL}"))()`;
+
+  navigator.clipboard.writeText(script)
+    .then(()=>showToast('✅ Script copiado!','success'))
+    .catch(()=>showToast('❌ Erro ao copiar','error'));
+}
+
+async function getRole(){
+  try{
+    const r = await fetch(`${API}/api/get-role`, {method:'POST', headers:authHeaders()});
+    const data = await r.json();
+    if(!r.ok){ showToast('❌ ' + (data.error||'Erro ao obter role'), 'error'); return; }
+    showToast('✅ Role atribuída com sucesso!', 'success');
+  } catch(e){
+    console.error('[GET ROLE]', e);
+    showToast('❌ Erro de conexão', 'error');
+  }
+}
+
+async function resetHwid(){
+  if(!confirm('🔄 Tem certeza que deseja resetar o HWID?\n\nIsso vai desconectar qualquer dispositivo conectado com esta key.')) return;
+  try{
+    const r = await fetch(`${API}/api/reset-hwid`, {method:'POST', headers:authHeaders()});
+    const data = await r.json();
+    if(!r.ok){ showToast('❌ ' + (data.error||'Erro ao resetar'), 'error'); return; }
+    showToast('✅ HWID resetado com sucesso!', 'success');
+  } catch(e){
+    console.error('[RESET HWID]', e);
+    showToast('❌ Erro de conexão', 'error');
+  }
+}
+
+async function fetchCurrentPrice(){
+  try{
+    const r = await fetch(`${API}/api/price`);
+    if(r.ok){
+      const data = await r.json();
+      pricePerHour = data.pricePerHour || pricePerHour;
+      updateBuyPrice();
+    }
+  } catch(e){ console.error("[PRICE]", e); }
+}
+
+function changeHours(delta){
+  currentHours = Math.max(1, currentHours + delta);
+  updateBuyPrice();
+}
+
+function onHoursInput(value){
+  let n = parseInt(value, 10);
+  if(isNaN(n) || n < 1) n = 1;
+  currentHours = n;
+  updateBuyPrice();
+}
+
+function updateBuyPrice(){
+  const hoursEl = document.getElementById('hours-value');
+  const totalEl = document.getElementById('total-price');
+  const balEl = document.getElementById('balance-display');
+  const afterEl = document.getElementById('balance-after-val');
+  const btn = document.getElementById('btn-buy-cosmic');
+  if(!hoursEl) return;
+
+  hoursEl.value = currentHours;
+  const total = currentHours * pricePerHour;
+  totalEl.textContent = `R$ ${total.toFixed(2).replace('.',',')}`;
+
+  const balance = userData ? (userData.balance||0) : 0;
+  balEl.textContent = balance.toFixed(2).replace('.',',');
+  const after = balance - total;
+  afterEl.textContent = after.toFixed(2).replace('.',',');
+  afterEl.style.color = after < 0 ? "var(--red)" : "var(--green)";
+  if(btn) btn.disabled = false;
+}
+
+async function comprarCosmic(){
+  if(!userData){ showToast('❌ Faça login primeiro','error'); return; }
+  const total = currentHours * pricePerHour;
+  if((userData.balance||0) < total){
+    showToast('💰 Saldo insuficiente — adicione saldo para continuar','error');
+    openDepositModal();
+    return;
+  }
+  const btn = document.getElementById('btn-buy-cosmic');
+  btn.disabled = true;
+  const originalHTML = btn.innerHTML;
+  btn.innerHTML = 'Processando...';
+
+  try{
+    const r = await fetch(`${API}/api/buy`, {
+      method:'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({hours: currentHours})
+    });
+    const data = await r.json();
+    if(!r.ok){
+      showToast('❌ ' + (data.error || 'Erro ao comprar'), 'error');
+    } else {
+      showToast(`✅ ${currentHours}h ativado! Novo saldo: R$${Number(data.newBalance).toFixed(2)}`, 'success');
+      userData.balance = data.newBalance;
+      currentHours = 1;
+      const r2 = await fetch(`${API}/auth/me`, {headers:authHeaders()});
+      userData = await r2.json();
+      loadDashboardData();
+    }
+  } catch(e){
+    console.error('[BUY]', e);
+    showToast('❌ Erro de conexão', 'error');
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = originalHTML;
+}
+
+const SONNER_ICONS = {
+  success: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>`,
+  error: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
+  info: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>`
+};
+
+function getToastContainer(){
+  let c = document.getElementById('toast-container');
+  if(!c){
+    c = document.createElement('div');
+    c.id = 'toast-container';
+    document.body.appendChild(c);
+  }
+  return c;
+}
+
+function showToast(msg, type, duration){
+  type = (type === 'error' || type === 'info') ? type : 'success';
+  duration = duration || 4000;
+  const container = getToastContainer();
+
+  const el = document.createElement('div');
+  el.className = `sonner-toast ${type}`;
+  el.style.setProperty('--toast-duration', `${duration}ms`);
+  el.innerHTML = `
+    <div class="sonner-ic">${SONNER_ICONS[type]}</div>
+    <div class="sonner-body"><div class="sonner-msg"></div></div>
+    <div class="sonner-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
+  `;
+  el.querySelector('.sonner-msg').textContent = msg;
+
+  let removed = false;
+  const remove = () => {
+    if(removed) return;
+    removed = true;
+    clearTimeout(timer);
+    el.classList.add('leaving');
+    el.classList.remove('show');
+    setTimeout(()=> el.remove(), 300);
+  };
+
+  el.querySelector('.sonner-close').addEventListener('click', remove);
+  container.appendChild(el);
+
+  requestAnimationFrame(()=>{
+    el.classList.add('show');
+    requestAnimationFrame(()=> el.classList.add('bar-run'));
+  });
+
+  let timer = setTimeout(remove, duration);
+  el.addEventListener('mouseenter', ()=>{
+    clearTimeout(timer);
+    el.style.setProperty('animation-play-state', 'paused');
+    el.classList.remove('bar-run');
+    void el.offsetWidth; // força reflow pra travar a barra na posição atual
+  });
+  el.addEventListener('mouseleave', ()=>{
+    timer = setTimeout(remove, 1200);
+  });
+}
+
+/* ── DEPOSIT MODAL ── */
+let currentDepositMethod = 'pix';
+let currentCryptoCurrency = 'btc';
+let currentPaymentId = null;
+let depositPollInterval = null;
+let expiresInterval = null;
+
+function openDepositModal(){
+  document.getElementById('deposit-modal').classList.add('show');
+  currentDepositMethod = 'pix';
+  switchDepositTab('pix');
+}
+
+function closeDepositModal(){
+  document.getElementById('deposit-modal').classList.remove('show');
+  document.getElementById('deposit-form').style.display = 'block';
+  document.getElementById('deposit-qrcode').style.display = 'none';
+  document.getElementById('deposit-amount').value = '';
+  if(depositPollInterval) clearInterval(depositPollInterval);
+  if(expiresInterval) clearInterval(expiresInterval);
+  currentPaymentId = null;
+}
+
+function switchDepositTab(method){
+  currentDepositMethod = method;
+  const tabPix = document.getElementById('tab-pix');
+  const tabCrypto = document.getElementById('tab-crypto');
+  const cryptoSelect = document.getElementById('crypto-currency-select');
+
+  tabPix.classList.toggle('active', method === 'pix');
+  tabCrypto.classList.toggle('active', method === 'crypto');
+  cryptoSelect.style.display = method === 'crypto' ? 'block' : 'none';
+  if(method === 'crypto') selectCryptoCurrency('btc');
+}
+
+function selectCryptoCurrency(currency){
+  currentCryptoCurrency = currency;
+  document.getElementById('currency-btc').classList.toggle('active', currency === 'btc');
+  document.getElementById('currency-ltc').classList.toggle('active', currency === 'ltc');
+}
+
+async function createDeposit(){
+  const amount = parseFloat(document.getElementById('deposit-amount').value);
+  if(!amount || amount < 1){
+    showToast('❌ Valor mínimo é R$1,00', 'error');
+    return;
+  }
+
+  try{
+    const body = { amount, method: currentDepositMethod };
+    if(currentDepositMethod === 'crypto') body.currency = currentCryptoCurrency;
+
+    const r = await fetch(`${API}/api/payment/create`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify(body)
+    });
+    const data = await r.json();
+
+    if(!r.ok){
+      showToast('❌ ' + (data.error || 'Erro ao criar pagamento'), 'error');
+      return;
+    }
+
+    currentPaymentId = data.paymentId;
+    document.getElementById('deposit-form').style.display = 'none';
+    document.getElementById('deposit-qrcode').style.display = 'block';
+
+    if(currentDepositMethod === 'pix'){
+      document.getElementById('qrcode-image').style.display = 'block';
+      document.getElementById('qrcode-image').src = `data:image/png;base64,${data.pixQrCode}`;
+      document.getElementById('payment-code').textContent = data.pixCode;
+      document.getElementById('crypto-info').style.display = 'none';
+      document.getElementById('copy-label').textContent = 'Código PIX';
+    } else {
+      document.getElementById('qrcode-image').style.display = 'none';
+      document.getElementById('payment-code').textContent = data.cryptoAddress;
+      document.getElementById('crypto-amount').textContent = data.cryptoAmount;
+      document.getElementById('crypto-currency-label').textContent = data.cryptoCurrency;
+      document.getElementById('crypto-info').style.display = 'block';
+      document.getElementById('copy-label').textContent = 'Endereço';
+    }
+
+    startExpiresTimer(data.expiresAt);
+    depositPollInterval = setInterval(()=>checkPaymentStatus(data.paymentId), 5000);
+    showToast('✅ Pagamento gerado!', 'success');
+  } catch(e){
+    console.error('[DEPOSIT]', e);
+    showToast('❌ Erro ao processar', 'error');
+  }
+}
+
+function copyPaymentCode(){
+  const code = document.getElementById('payment-code').textContent;
+  navigator.clipboard.writeText(code)
+    .then(()=>showToast('✅ Copiado!', 'success'))
+    .catch(()=>showToast('❌ Erro ao copiar', 'error'));
+}
+
+async function checkPaymentStatus(paymentId){
+  try{
+    const r = await fetch(`${API}/api/payment/status/${paymentId}`, {headers:authHeaders()});
+    const data = await r.json();
+    if(data.status === 'paid'){
+      clearInterval(depositPollInterval);
+      clearInterval(expiresInterval);
+      showToast('🎉 Pagamento confirmado! Saldo adicionado', 'success');
+      closeDepositModal();
+      const rMe = await fetch(`${API}/auth/me`, {headers:authHeaders()});
+      userData = await rMe.json();
+      loadDashboardData();
+    }
+  } catch(e){ console.error('[DEPOSIT STATUS]', e); }
+}
+
+function startExpiresTimer(expiresAt){
+  const updateTimer = () => {
+    const now = Date.now();
+    const expires = new Date(expiresAt).getTime();
+    const remaining = Math.max(0, expires - now);
+    if(remaining === 0){
+      clearInterval(expiresInterval);
+      clearInterval(depositPollInterval);
+      document.getElementById('expires-timer').textContent = 'Expirado';
+      showToast('⏰ Pagamento expirado', 'error');
+      return;
+    }
+    const minutes = Math.floor(remaining / 60000);
+    const seconds = Math.floor((remaining % 60000) / 1000);
+    document.getElementById('expires-timer').textContent = `${minutes}:${seconds.toString().padStart(2,'0')}`;
+  };
+  updateTimer();
+  expiresInterval = setInterval(updateTimer, 1000);
+}
+
+function fmtTimeLeft(u){
+  if(u.isLifetime) return 'Lifetime';
+  if(u.paused) return 'Pausada';
+  if(u.expiryMs === null || u.expiryMs === undefined) return u.timeLeft || '—';
+  const remaining = u.expiryMs; // já vem como diferença restante em ms do backend
+  if(remaining <= 0) return 'Expirada';
+  const h = Math.floor(remaining / 3600000);
+  const m = Math.floor((remaining % 3600000) / 60000);
+  if(h > 24){
+    const d = Math.floor(h/24);
+    return `${d}d ${h%24}h`;
+  }
+  return `${h}h ${m}m`;
+}
+
+async function loadOnline(){
+  const list = document.getElementById('buyers-list');
+  if(!list) return;
+  try{
+    const r = await fetch(`${API}/api/online`);
+    const data = await r.json();
+    const users = data.online || [];
+
+    document.getElementById('online-users').textContent = data.onlineNow ?? '—';
+    document.getElementById('slots-used').textContent = `${data.slotsUsed ?? '—'} /${data.maxSlots ?? '—'}`;
+
+    if(!users.length){
+      list.innerHTML = `<div class="empty-state" style="padding:1.5rem 1rem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Nenhum comprador online</span>
+      </div>`;
+      return;
+    }
+
+    list.innerHTML = users.map(u => {
+      const avatarHTML = u.discordAvatar
+        ? `<img src="${u.discordAvatar}" alt="${u.discordUsername}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0">`
+        : `<div style="width:36px;height:36px;border-radius:50%;background:rgba(30,111,217,.15);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--blue3);flex-shrink:0">${initials(u.discordUsername)}</div>`;
+      const statusColor = u.isOnline ? 'var(--green)' : 'var(--text3)';
+      const statusText = u.isOnline ? 'Online' : 'Offline';
+      const timeLeftText = fmtTimeLeft(u);
+      return `<div class="buyer-item">
+        ${avatarHTML}
+        <div style="flex:1;min-width:0">
+          <div class="buyer-name">${u.discordUsername}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px">${u.name || u.keyPrefix}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0">
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:${statusColor}">
+            <span style="width:6px;height:6px;border-radius:50%;background:${statusColor}"></span>${statusText}
+          </div>
+          <div style="font-size:10.5px;color:var(--text3);font-family:'JetBrains Mono',monospace">${timeLeftText}</div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e){
+    console.error('[ONLINE]', e);
+    list.innerHTML = `<div class="empty-state" style="padding:1.5rem 1rem">
+      <span>Não foi possível carregar os compradores</span>
+    </div>`;
+  }
+}
+
+async function loadTopDeposits(){
+  const list = document.getElementById('top-deposits-list');
+  if(!list) return;
+  try{
+    const r = await fetch(`${API}/api/top-deposits`);
+    const tops = await r.json();
+
+    if(!tops || !tops.length){
+      list.innerHTML = `<div class="empty-state" style="padding:1.5rem 1rem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>Nenhum depósito ainda</span>
+      </div>`;
+      return;
+    }
+
+    list.innerHTML = tops.map((top, i) => {
+      const rank = i + 1;
+      const rankClass = rank <= 3 ? `rank-${rank}` : '';
+      const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank;
+      const avatarHTML = top.discordAvatar
+        ? `<img src="${top.discordAvatar}" alt="${top.discordUsername}">`
+        : `${initials(top.discordUsername)}`;
+      return `<div class="top-deposit-item" style="animation-delay:${i*0.05}s">
+        <div class="top-deposit-rank ${rankClass}">${medal}</div>
+        <div class="top-deposit-av">${avatarHTML}</div>
+        <div class="top-deposit-info">
+          <div class="top-deposit-name">${top.discordUsername}</div>
+          <div class="top-deposit-count">${top.depositCount} depósito${top.depositCount > 1 ? 's' : ''}</div>
+        </div>
+        <div class="top-deposit-amount">R$ ${Number(top.totalDeposited).toFixed(2)}</div>
+      </div>`;
+    }).join('');
+  } catch(e){
+    console.error('[TOP DEPOSITS]', e);
+    list.innerHTML = `<div class="empty-state" style="padding:1.5rem 1rem"><span>Erro ao carregar.</span></div>`;
+  }
+}
+
+const ORDER_TYPE_LABELS = {
+  purchase: 'Compra de horas',
+  deposit: 'Depósito',
+  recharge: 'Recarga PIX',
+  admin_credit: 'Crédito (admin)',
+  admin_debit: 'Débito (admin)',
+  refund: 'Reembolso'
+};
+
+function orderIconSvg(type, isPositive){
+  if(type === 'deposit' || isPositive){
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`;
+  }
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>`;
+}
+
+function fmtOrderDate(d){
+  try{
+    const date = new Date(d);
+    return date.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit', year:'numeric'}) + ' às ' + date.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+  } catch(e){ return ''; }
+}
+
+async function loadOrders(){
+  const list = document.getElementById('orders-list');
+  if(!list) return;
+  try{
+    const r = await fetch(`${API}/api/transactions`, {headers:authHeaders()});
+    if(!r.ok){
+      list.innerHTML = `<div class="empty-state" style="padding:1.5rem 1rem"><span>Não foi possível carregar os pedidos</span></div>`;
+      return;
+    }
+    const transactions = await r.json();
+
+    if(!transactions || !transactions.length){
+      list.innerHTML = `<div class="empty-state" style="padding:1.5rem 1rem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+        <span>Nenhum pedido ainda</span>
+      </div>`;
+      return;
+    }
+
+    list.innerHTML = transactions.map(t => {
+      const isPositive = t.amount >= 0;
+      const label = ORDER_TYPE_LABELS[t.type] || t.description || t.type || 'Transação';
+      const iconClass = isPositive ? 'in' : 'out';
+      const amountClass = isPositive ? 'pos' : 'neg';
+      const amountText = `${isPositive ? '+' : '-'}R$ ${Math.abs(t.amount).toFixed(2)}`;
+      return `<div class="order-item">
+        <div class="order-ic ${iconClass}">${orderIconSvg(t.type, isPositive)}</div>
+        <div class="order-info">
+          <div class="order-desc">${t.description || label}</div>
+          <div class="order-date">${fmtOrderDate(t.createdAt)}</div>
+        </div>
+        <div class="order-amount ${amountClass}">${amountText}</div>
+      </div>`;
+    }).join('');
+  } catch(e){
+    console.error('[ORDERS]', e);
+    list.innerHTML = `<div class="empty-state" style="padding:1.5rem 1rem"><span>Erro ao carregar pedidos.</span></div>`;
+  }
+}
+
+async function loginWithDiscord(){
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithOAuth({
+      provider: 'discord'
+    });
+    
+    if (error) {
+      console.error('Erro no login:', error);
+      showToast('❌ Erro ao fazer login', 'error');
+    }
+  } catch (error) {
+    console.error('Erro:', error);
+    showToast('❌ Erro de conexão', 'error');
+  }
+}
+document.querySelectorAll('.sidebar-link').forEach(link => {
+  link.addEventListener('click', (e) => {
+    const page = e.currentTarget.dataset.page;
+    document.querySelectorAll('.db-page').forEach(p => p.classList.remove('active'));
+    const pageEl = document.getElementById(`page-${page}`);
+    if(pageEl) pageEl.classList.add('active');
+    document.getElementById('db-navbar-title').textContent = pages[page];
+    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+    e.currentTarget.classList.add('active');
+    if(window.innerWidth <= 768) toggleDBSidebar(false);
+
+    if(page === 'admin'){ try{ loadAdminUsers(); }catch(e){ console.error('[ADMIN USERS]', e); } }
+    if(page === 'orders'){ try{ loadOrders(); }catch(e){ console.error('[ORDERS]', e); } }
+    if(page === 'buyers'){ try{ loadOnline(); }catch(e){ console.error('[ONLINE]', e); } }
+    if(page === 'topdeposits'){ try{ loadTopDeposits(); }catch(e){ console.error('[TOP DEPOSITS]', e); } }
+  });
+});
+
+function toggleDBSidebar(forceState){
+  const sidebar = document.getElementById('db-sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  const willOpen = typeof forceState === 'boolean' ? forceState : !sidebar.classList.contains('open');
+  sidebar.classList.toggle('open', willOpen);
+  overlay.classList.toggle('show', willOpen);
+}
+
+function logoutUser(){
+  if(confirm('Tem certeza que deseja fazer logout?')) {
+    localStorage.removeItem('Cerberus_jwt');
+    if(onlineRefreshTimer) clearInterval(onlineRefreshTimer);
+    location.reload();
+  }
+}
+
+async function adminApiCall(btnId, url, method, body, successMsg){
+  const btn = document.getElementById(btnId);
+  const original = btn ? btn.innerHTML : null;
+  if(btn){ btn.disabled = true; btn.style.opacity = '.6'; }
+  try{
+    const opts = { method, headers: authHeaders() };
+    if(body !== undefined) opts.body = JSON.stringify(body);
+    const r = await fetch(`${API}${url}`, opts);
+
+    let data = {};
+    const ct = r.headers.get('content-type') || '';
+    if(ct.includes('application/json')){
+      data = await r.json().catch(()=>({}));
+    } else {
+      data = { raw: await r.text().catch(()=>'') };
+    }
+
+    if(!r.ok){
+      showToast('❌ ' + (data.error || `Erro (${r.status})`), 'error');
+      return null;
+    }
+    showToast(typeof successMsg === 'function' ? successMsg(data) : successMsg, 'success');
+    return data;
+  } catch(e){
+    console.error(`[ADMIN ${url}]`, e);
+    showToast('❌ Erro de conexão', 'error');
+    return null;
+  } finally {
+    if(btn){ btn.disabled = false; btn.style.opacity = ''; btn.innerHTML = original; }
+  }
+}
+
+async function clearCache(){
+  await adminApiCall('btn-clear-cache', '/api/clear', 'POST', undefined, '✅ Cache limpo com sucesso');
+}
+
+async function savePrice(){
+  const input = document.getElementById('price-input');
+  const pricePerHour = parseFloat(input.value);
+  if(!pricePerHour || pricePerHour <= 0){
+    showToast('❌ Informe um preço válido', 'error');
+    return;
+  }
+  const data = await adminApiCall('btn-save-price', '/api/admin/price', 'POST', { pricePerHour }, `✅ Preço atualizado para R$${pricePerHour.toFixed(2)}/h`);
+  if(data){ input.value = ''; pricePerHour && (window.pricePerHour = pricePerHour); fetchCurrentPrice(); }
+}
+
+async function blacklistUser(){
+  const idInput = document.getElementById('blacklist-discordid-input');
+  const reasonInput = document.getElementById('blacklist-reason-input');
+  const discordId = idInput.value.trim();
+  const reason = reasonInput.value.trim();
+  if(!discordId){ showToast('❌ Informe o ID do Discord', 'error'); return; }
+  if(!reason){ showToast('❌ Informe o motivo do banimento', 'error'); return; }
+
+  const data = await adminApiCall('btn-blacklist', '/api/admin/blacklist', 'POST', { discordId, reason }, (d)=>`⛔ ${d.discordTag || discordId} banido com sucesso`);
+  if(data){ idInput.value = ''; reasonInput.value = ''; try{ loadAdminUsers(); }catch(e){} }
+}
+
+async function unblacklistUser(){
+  const idInput = document.getElementById('unblacklist-discordid-input');
+  const discordId = idInput.value.trim();
+  if(!discordId){ showToast('❌ Informe o ID do Discord', 'error'); return; }
+
+  const data = await adminApiCall('btn-unblacklist', '/api/admin/unblacklist', 'POST', { discordId }, (d)=>`✅ Banimento de ${d.discordTag || discordId} removido`);
+  if(data){ idInput.value = ''; try{ loadAdminUsers(); }catch(e){} }
+}
+
+async function removeBalanceFromUser(){
+  const idInput = document.getElementById('remove-balance-discordid');
+  const amountInput = document.getElementById('remove-balance-amount');
+  const discordId = idInput.value.trim();
+  const amount = parseFloat(amountInput.value);
+
+  if(!discordId){ showToast('❌ Informe o ID do Discord', 'error'); return; }
+  if(!amount || amount <= 0){ showToast('❌ Informe um valor válido', 'error'); return; }
+
+  const data = await adminApiCall('btn-remove-balance', '/api/admin/balance/remove', 'POST', { discordId, amount, description: 'Remoção de saldo via painel' }, (d)=>`✅ R$${Number(d.removed).toFixed(2)} removido de ${d.discordTag || discordId} (novo saldo: R$${Number(d.newBalance).toFixed(2)})`);
+  if(data){ idInput.value = ''; amountInput.value = ''; try{ loadAdminUsers(); }catch(e){} }
+}
+
+async function pauseAllKeys(){
+  if(!confirm('Tem certeza que deseja pausar TODAS as keys ativas?')) return;
+  await adminApiCall('btn-pause-all', '/api/admin/pause-all', 'POST', undefined, (d)=>`⏸️ ${d.paused} key(s) pausada(s)`);
+}
+
+async function unpauseAllKeys(){
+  if(!confirm('Tem certeza que deseja despausar TODAS as keys?')) return;
+  await adminApiCall('btn-unpause-all', '/api/admin/unpause-all', 'POST', undefined, (d)=>`▶️ ${d.unpaused} key(s) retomada(s)`);
+}
+
+async function pauseUserKey(){
+  const input = document.getElementById('pause-user-discordid');
+  const discordId = input.value.trim();
+  if(!discordId){ showToast('❌ Informe o ID do Discord', 'error'); return; }
+  const data = await adminApiCall('btn-pause-user', '/api/admin/pause-user', 'POST', { discordId }, (d)=>`⏸️ Key ${d.keyName} pausada`);
+  if(data) input.value = '';
+}
+
+async function unpauseUserKey(){
+  const input = document.getElementById('pause-user-discordid');
+  const discordId = input.value.trim();
+  if(!discordId){ showToast('❌ Informe o ID do Discord', 'error'); return; }
+  const data = await adminApiCall('btn-unpause-user', '/api/admin/unpause-user', 'POST', { discordId }, (d)=>`▶️ Key ${d.keyName} retomada`);
+  if(data) input.value = '';
+}
+
+async function addBalanceToUser(){
+  const discordId = document.getElementById('admin-balance-discordid').value.trim();
+  const amount = parseFloat(document.getElementById('admin-balance-amount').value);
+
+  if(!discordId){
+    showToast('❌ Informe o ID do Discord', 'error');
+    return;
+  }
+  if(!amount || amount === 0){
+    showToast('❌ Informe um valor válido', 'error');
+    return;
+  }
+
+  try{
+    const r = await fetch(`${API}/api/admin/balance`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ discordId, amount, description: 'Depósito admin via painel' })
+    });
+    const data = await r.json();
+    if(!r.ok){
+      showToast('❌ ' + (data.error || 'Erro ao adicionar saldo'), 'error');
+      return;
+    }
+    showToast(`✅ R$${Number(amount).toFixed(2)} adicionado para ${data.discordTag || discordId} (novo saldo: R$${Number(data.newBalance).toFixed(2)})`, 'success');
+    document.getElementById('admin-balance-discordid').value = '';
+    document.getElementById('admin-balance-amount').value = '';
+    try{ loadAdminUsers(); }catch(e){}
+  } catch(e){
+    console.error('[ADMIN BALANCE]', e);
+    showToast('❌ Erro de conexão', 'error');
+  }
+}
+
+async function loadAdminUsers(){
+  const tbody = document.getElementById('admin-users-tbody');
+  if(!tbody) return;
+  tbody.innerHTML = `<tr><td>—</td><td>Carregando...</td><td>—</td><td>—</td></tr>`;
+  try{
+    const r = await fetch(`${API}/api/admin/users`, {headers:authHeaders()});
+    if(!r.ok){
+      const data = await r.json().catch(()=>({}));
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--red)">${data.error || 'Acesso negado'}</td></tr>`;
+      return;
+    }
+    const users = await r.json();
+    if(!users.length){
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text3)">Nenhum usuário cadastrado</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = users.map(u => `<tr>
+      <td class="mono" style="font-size:11px">${u.discordId}</td>
+      <td>${u.discordTag}</td>
+      <td class="mono" style="color:var(--blue3)">R$ ${Number(u.balance||0).toFixed(2)}</td>
+      <td>${u.hasKey ? `<span style="color:var(--green)">●</span> ${u.keyName ? u.keyName.substring(0,10)+'***' : 'Ativa'}` : '<span style="color:var(--text3)">—</span>'}</td>
+    </tr>`).join('');
+  } catch(e){
+    console.error('[ADMIN USERS]', e);
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--red)">Erro ao carregar usuários</td></tr>`;
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const sidebar = document.getElementById('db-sidebar');
+  const hamburger = document.querySelector('.hamburger');
+  if(sidebar && hamburger && !sidebar.contains(e.target) && !hamburger.contains(e.target) && sidebar.classList.contains('open')){
+    toggleDBSidebar(false);
+  }
+});
+
+window.addEventListener('resize', () => {
+  if(window.innerWidth > 768) toggleDBSidebar(false);
+});
+
+init();
+
+// ═══════════════════════════════════════════════════════════════
+// 🔒 FUNÇÕES DE SEGURANÇA - MONITORAMENTO DE INTRUSÕES
+// ═══════════════════════════════════════════════════════════════
+
+async function loadSecurityAttempts(){
+  const btn = document.getElementById('btn-load-security');
+  const tbody = document.getElementById('security-attempts-tbody');
+  
+  btn.disabled = true;
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Carregando...';
+  
+  try{
+    const r = await fetch(`${API}/api/admin/intrusion-attempts?limit=50`, {
+      headers: authHeaders()
+    });
+    
+    if(!r.ok){
+      showToast('❌ Erro ao carregar tentativas', 'error');
+      return;
+    }
+    
+    const data = await r.json();
+    const attempts = data.attempts || [];
+    
+    if(attempts.length === 0){
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem; color: var(--green);">✅ Nenhuma tentativa de intrusão detectada!</td></tr>';
+      return;
+    }
+    
+    tbody.innerHTML = attempts.map(a => {
+      const date = new Date(a.timestamp).toLocaleString('pt-BR');
+      const typeColors = {
+        'INVALID_KEY': '#ff5252',
+        'BLACKLISTED_HWID': '#ff6b6b',
+        'BLACKLISTED_KEY': '#ff7a7a',
+        'HWID_MISMATCH': '#ff9800',
+        'UNAUTHORIZED_ACTION': '#ffc107'
+      };
+      const typeLabels = {
+        'INVALID_KEY': 'Key Inválida',
+        'BLACKLISTED_HWID': 'HWID Banido',
+        'BLACKLISTED_KEY': 'Key Banida',
+        'HWID_MISMATCH': 'HWID Diferente',
+        'UNAUTHORIZED_ACTION': 'Ação Não Autorizada'
+      };
+      
+      const typeColor = typeColors[a.attemptType] || '#666';
+      const typeLabel = typeLabels[a.attemptType] || a.attemptType;
+      
+      const hwid = a.hwid ? (a.hwid.substring(0, 16) + '...') : 'N/A';
+      const ip = a.ip || 'N/A';
+      
+      return `
+        <tr>
+          <td style="font-size: 11px; color: var(--text3);">${date}</td>
+          <td><span style="background: ${typeColor}22; color: ${typeColor}; padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: 600;">${typeLabel}</span></td>
+          <td style="font-family: 'JetBrains Mono', monospace; font-size: 11px;">${a.keyName || 'N/A'}</td>
+          <td style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text3);">${hwid}</td>
+          <td style="font-family: 'JetBrains Mono', monospace; font-size: 11px;">${ip}</td>
+          <td>
+            <div style="display: flex; gap: 6px;">
+              ${a.hwid && a.hwid !== 'unknown' && a.hwid !== 'discord-action' ? `<button onclick="blockHWID('${a.hwid}')" style="padding: 4px 10px; background: var(--red); color: white; border: none; border-radius: 4px; font-size: 10px; cursor: pointer; font-weight: 600;">🔒 HWID</button>` : ''}
+              ${a.ip && a.ip !== 'unknown' && !a.ip.includes('::') ? `<button onclick="blockIP('${a.ip}')" style="padding: 4px 10px; background: #ff9800; color: white; border: none; border-radius: 4px; font-size: 10px; cursor: pointer; font-weight: 600;">🚫 IP</button>` : ''}
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+    
+    showToast(`✅ ${attempts.length} tentativa(s) carregada(s)`, 'success');
+  }catch(e){
+    console.error('[SECURITY]', e);
+    showToast('❌ Erro de conexão', 'error');
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem; color: var(--red);">❌ Erro ao carregar dados</td></tr>';
+  }finally{
+    btn.disabled = false;
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg> Atualizar Lista';
+  }
+}
+
+async function blockHWID(hwid){
+  if(!confirm(`🔒 Bloquear HWID GLOBALMENTE?\n\nHWID: ${hwid.substring(0,16)}...\n\nEsta pessoa não conseguirá mais acessar o sistema, mesmo com VPN ou nova conta Discord!`)){
+    return;
+  }
+  
+  const reason = prompt('Motivo do bloqueio:', 'Tentativa de intrusão detectada');
+  if(!reason) return;
+  
+  try{
+    const r = await fetch(`${API}/api/admin/blacklist-hwid`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ hwid, reason })
+    });
+    
+    const data = await r.json();
+    
+    if(r.ok){
+      showToast('✅ HWID bloqueado com sucesso!', 'success');
+      loadSecurityAttempts(); // Recarrega a lista
+    }else{
+      showToast(`❌ ${data.error || 'Erro ao bloquear HWID'}`, 'error');
+    }
+  }catch(e){
+    console.error('[BLOCK HWID]', e);
+    showToast('❌ Erro de conexão', 'error');
+  }
+}
+
+async function blockIP(ip){
+  showToast('⚠️ Bloqueio de IP ainda não implementado no backend', 'info');
+  // TODO: Implementar bloqueio de IP no backend
+  // const r = await fetch(`${API}/api/admin/blacklist-ip`, {
+  //   method: 'POST',
+  //   headers: authHeaders(),
+  //   body: JSON.stringify({ ip, reason })
+  // });
+}
+
+async function clearAllIntrusions(){
+  if(!confirm('⚠️ Limpar TODO o histórico de tentativas de intrusão?\n\nEsta ação é irreversível!')){
+    return;
+  }
+  
+  showToast('⚠️ Função de limpeza ainda não implementada', 'info');
+  // TODO: Implementar rota de limpeza no backend
+}
+
+</script>
+
+</body>
+</html>
